@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog CMS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Blog CMS</h1>
+    <p>Wielokontenerowa aplikacja blogowa</p>
+  </header>
+
+<section class="editor">
+  <h2>Wyszukaj artykuły</h2>
+
+  <form id="searchForm">
+    <input type="search" id="searchInput" placeholder="Wpisz tytuł lub treść artykułu...">
+    <button type="submit">Szukaj</button>
+    <button type="button" id="clearSearch">Wyczyść</button>
+  </form>
+</section>
+  <main>
+    <section class="editor">
+      <h2>Dodaj artykuł</h2>
+      <form id="postForm">
+        <input id="title" placeholder="Tytuł artykułu" required>
+        <textarea id="content" placeholder="Treść artykułu..." required></textarea>
+        <button type="submit">Opublikuj</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Artykuły</h2>
+      <div id="posts">Ładowanie...</div>
+    </section>
+
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
+

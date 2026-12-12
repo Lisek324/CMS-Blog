@@ -1,0 +1,72 @@
+name: Blog CMS CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create .env
+        run: |
+          echo "POSTGRES_DB=blogdb" >> .env
+          echo "POSTGRES_USER=bloguser" >> .env
+          echo "POSTGRES_PASSWORD=ci_test_password" >> .env
+
+      - name: Build and start
+        run: |
+          docker compose config
+          docker compose up -d --build || {
+            echo "Docker Compose startup failed"
+            docker compose ps -a
+            docker compose logs postgres
+            docker compose logs redis
+            exit 1
+          }
+
+      - name: Test application
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:8080/api/health; then
+              echo "Backend is ready"
+              break
+            fi
+
+            if [ "$i" -eq 30 ]; then
+              echo "Backend startup failed"
+              docker compose logs
+              exit 1
+            fi
+
+            sleep 5
+          done
+
+          curl -f http://localhost:8080/
+          curl -f http://localhost:8080/api/health
+          curl -f http://localhost:8080/api/posts
+
+          curl -f -X POST http://localhost:8080/api/posts \
+            -H "Content-Type: application/json" \
+            -d '{"title":"CI Test","content":"Test GitHub Actions"}'
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v --remove-orphans
